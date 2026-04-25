@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Johan Kim — studio Kim.</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f0ede8;
+      font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Page Labels ── */
+    .pg-label {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #aaa;
+      margin-bottom: 44px;
+      opacity: 0.7;
+    }
+
+    .pg-sub {
+      margin-top: 34px;
+      font-family: 'Courier New', monospace;
+      font-size: 9.5px;
+      letter-spacing: 1.5px;
+      color: #bbb;
+      opacity: 0.7;
+      text-align: center;
+      transition: opacity 0.3s;
+    }
+
+    /* ── Scene & 3D Setup ── */
+    .scene {
+      width: 320px;
+      height: 460px;
+      perspective: 980px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .c-wrapper {
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .c-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.78s cubic-bezier(0.42, 0.18, 0.18, 1);
+    }
+
+    .c-inner.flipped {
+      transform: rotateY(180deg);
+    }
+
+    /* ── Card Faces ── */
+    .c-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    /* Front */
+    .c-front {
+      background: #ffffff;
+      border: 0.5px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07), 0 8px 32px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 34px 34px;
+    }
+
+    /* Back */
+    .c-back {
+      background: #111111;
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      padding: 42px 34px 38px;
+    }
+
+    /* ── Front Elements ── */
+    .avatar {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: #f5f2ed;
+      border: 0.5px solid rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 26px;
+      flex-shrink: 0;
+    }
+
+    .f-name {
+      font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+      font-weight: 400;
+      font-size: 22px;
+      letter-spacing: -0.3px;
+      color: #111;
+      text-align: center;
+      margin-bottom: 7px;
+    }
+
+    .f-title {
+      font-family: 'Courier New', monospace;
+      font-size: 9.5px;
+      letter-spacing: 2.8px;
+      text-transform: uppercase;
+      color: #aaa;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .f-sep {
+      width: 1px;
+      height: 34px;
+      background: #e8e5e0;
+      margin: 0 auto 26px;
+    }
+
+    .f-studio {
+      font-family: 'Courier New', monospace;
+      font-size: 9px;
+      letter-spacing: 3.5px;
+      text-transform: lowercase;
+      color: #bbb;
+      text-align: center;
+    }
+
+    .flip-cue {
+      margin-top: auto;
+      align-self: flex-end;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Courier New', monospace;
+      font-size: 8.5px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #ccc;
+      opacity: 0.5;
+      transition: opacity 0.25s;
+    }
+
+    .scene:hover .flip-cue {
+      opacity: 1;
+    }
+
+    /* ── Back Elements ── */
+    .b-eyebrow {
+      font-family: 'Courier New', monospace;
+      font-size: 9px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #2e2e2e;
+      margin-bottom: 20px;
+    }
+
+    .b-intro {
+      font-family: -apple-system, 'Helvetica Neue', 'Apple SD Gothic Neo',
+        'Noto Sans KR', Arial, sans-serif;
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 1.72;
+      color: #484848;
+      margin-bottom: 32px;
+      flex-shrink: 0;
+    }
+
+    .b-contacts {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .b-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .b-ico {
+      opacity: 0.26;
+      flex-shrink: 0;
+    }
+
+    .b-val {
+      font-family: 'Courier New', monospace;
+      font-size: 10.5px;
+      color: #4a4a4a;
+      letter-spacing: 0.15px;
+    }
+
+    .b-sep {
+      height: 0.5px;
+      background: #1d1d1d;
+      margin: 28px 0;
+    }
+
+    .b-foot {
+      margin-top: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 9px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #1e1e1e;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="pg-label">studio Kim.</div>
+
+  <div class="scene" id="scene">
+    <div class="c-wrapper" id="cWrap">
+      <div class="c-inner" id="cInner">
+
+        <!-- ── FRONT ── -->
+        <div class="c-face c-front" id="cFront">
+          <div class="avatar">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="13" r="7"
+                stroke="rgba(0,0,0,0.18)" stroke-width="1.3"/>
+              <path d="M4 34c0-7.73 6.27-14 14-14s14 6.27 14 14"
+                stroke="rgba(0,0,0,0.18)" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="f-name">Johan Kim</div>
+          <div class="f-title">Designer</div>
+          <div class="f-sep"></div>
+          <div class="f-studio">studio Kim.</div>
+          <div class="flip-cue">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M2 6C2 3.79 3.79 2 6 2c1.52 0 2.87.8 3.6 2"
+                stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+              <path d="M10 6c0 2.21-1.79 4-4 4C4.48 10 3.13 9.2 2.4 8"
+                stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+              <path d="M9.5 2.2l.5 1.8H8"
+                stroke="currentColor" stroke-width="1.1"
+                stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Flip
+          </div>
+        </div>
+
+        <!-- ── BACK ── -->
+        <div class="c-face c-back">
+          <div class="b-eyebrow">Contact</div>
+          <div class="b-intro">안녕하세요 :)</div>
+          <ul class="b-contacts">
+            <li class="b-row">
+              <svg class="b-ico" width="15" height="15" viewBox="0 0 15 15" fill="none">
+                <rect x="1" y="3.5" width="13" height="8" rx="1.5"
+                  stroke="#888" stroke-width="1.1"/>
+                <path d="M1 5l6.5 4L14 5"
+                  stroke="#888" stroke-width="1.1" stroke-linecap="round"/>
+              </svg>
+              <span class="b-val">info@studiokim.kr</span>
+            </li>
+            <li class="b-row">
+              <svg class="b-ico" width="15" height="15" viewBox="0 0 15 15" fill="none">
+                <path d="M5.5 1.5H3A1.5 1.5 0 0 0 1.5 3 10 10 0 0 0 12 13.5
+                  1.5 1.5 0 0 0 13.5 12V9.8L10.3 8.6 9.2 9.9A7 7 0 0 1
+                  5.1 5.8L6.4 4.7 5.5 1.5z"
+                  stroke="#888" stroke-width="1.1"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="b-val">+82 010 4010 2977</span>
+            </li>
+          </ul>
+          <div class="b-sep"></div>
+          <div class="b-foot">Johan Kim</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="pg-sub" id="stateLabel">앞면 · 클릭하면 뒷면</div>
+
+  <script>
+    const scene       = document.getElementById('scene');
+    const cWrap       = document.getElementById('cWrap');
+    const cInner      = document.getElementById('cInner');
+    const cFront      = document.getElementById('cFront');
+    const stateLabel  = document.getElementById('stateLabel');
+
+    let flipped  = false;
+    let flipping = false;
+    let rafId    = null;
+
+    // Current and target tilt angles
+    let cX = 0, cY = 0;
+    let tX = 0, tY = 0;
+
+    const MAX_TILT  = 13;   // degrees
+    const LERP_FACTOR = 0.075;
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    // Dynamically update front card shadow based on tilt angle
+    function updateShadow(cx, cy) {
+      const intensity = Math.min(Math.sqrt(cx * cx + cy * cy) / MAX_TILT, 1);
+      const sx   = (-cy * 1.2).toFixed(1);
+      const sy   = ( cx * 1.2).toFixed(1);
+      const blur = (14 + intensity * 20).toFixed(0);
+      const alpha = (0.06 + intensity * 0.08).toFixed(3);
+      cFront.style.boxShadow =
+        `${sx}px ${sy}px ${blur}px rgba(0,0,0,${alpha}), 0 2px 8px rgba(0,0,0,0.04)`;
+    }
+
+    // Animation loop — lerp toward target, stop when close enough
+    function tick() {
+      const dx = tX - cX;
+      const dy = tY - cY;
+
+      if (Math.abs(dx) < 0.004 && Math.abs(dy) < 0.004) {
+        cX = tX; cY = tY;
+        cWrap.style.transform = `rotateX(${cX}deg) rotateY(${cY}deg)`;
+        updateShadow(cX, cY);
+        rafId = null;
+        return;
+      }
+
+      cX = lerp(cX, tX, LERP_FACTOR);
+      cY = lerp(cY, tY, LERP_FACTOR);
+      cWrap.style.transform = `rotateX(${cX}deg) rotateY(${cY}deg)`;
+      updateShadow(cX, cY);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function kick() {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    }
+
+    // Tilt on mouse move
+    scene.addEventListener('mousemove', e => {
+      if (flipping) return;
+      const r  = scene.getBoundingClientRect();
+      const nx = (e.clientX - r.left   - r.width  / 2) / (r.width  / 2); // -1 ~ 1
+      const ny = (e.clientY - r.top    - r.height / 2) / (r.height / 2); // -1 ~ 1
+      tY =  nx * MAX_TILT;
+      tX = -ny * MAX_TILT;
+      kick();
+    });
+
+    // Smooth return on mouse leave
+    scene.addEventListener('mouseleave', () => {
+      tX = 0;
+      tY = 0;
+      kick();
+    });
+
+    // Flip on click
+    scene.addEventListener('click', e => {
+      if (e.target.closest('a')) return; // allow link clicks through
+      if (flipping) return;
+
+      flipping = true;
+      tX = 0; tY = 0;  // reset tilt before flip
+      kick();
+
+      flipped = !flipped;
+      cInner.classList.toggle('flipped');
+      stateLabel.textContent = flipped
+        ? '뒷면 · 다시 클릭하면 앞면'
+        : '앞면 · 클릭하면 뒷면';
+
+      setTimeout(() => { flipping = false; }, 820);
+    });
+  </script>
+
+</body>
+</html>
